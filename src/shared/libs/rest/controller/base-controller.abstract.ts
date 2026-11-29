@@ -10,7 +10,8 @@ export abstract class BaseController implements Controller {
   public readonly router = Router();
 
   protected addRoute(route: Route): void {
-    this.router[route.method](route.path, asyncHandler(route.handler.bind(this)));
+    const middlewares = route.middlewares?.map((middleware) => asyncHandler(middleware.execute.bind(middleware))) ?? [];
+    this.router[route.method](route.path, ...middlewares, asyncHandler(route.handler.bind(this)));
   }
 
   protected send<T>(res: Response, statusCode: number, data: T): void {
