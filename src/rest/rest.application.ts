@@ -17,6 +17,7 @@ export class RestApplication {
     @inject(Component.DatabaseClient) private readonly databaseClient: DatabaseClient,
     @inject(Component.ExceptionFilter) private readonly exceptionFilter: ExceptionFilter,
     @inject(Component.OfferController) private readonly offerController: Controller,
+    @inject(Component.CommentController) private readonly commentController: Controller,
     @inject(Component.UserController) private readonly userController: Controller,
     @inject(Component.FavoriteController) private readonly favoriteController: Controller,
   ) {}
@@ -39,6 +40,7 @@ export class RestApplication {
 
   private async initControllers(): Promise<void> {
     this.server.use('/offers', this.offerController.router);
+    this.server.use('/offers', this.commentController.router);
     this.server.use('/users', this.userController.router);
     this.server.use('/favorites', this.favoriteController.router);
   }
