@@ -1,6 +1,13 @@
 export { CreateOfferDto } from './dto/create-offer.dto.js';
 export { UpdateOfferDto } from './dto/update-offer.dto.js';
+export { LocationDto } from './dto/location.dto.js';
+export { OffersQueryDto } from './dto/offers-query.dto.js';
+export { PremiumOffersQueryDto } from './dto/premium-offers-query.dto.js';
+export { ParamOfferId } from './type/param-offer-id.type.js';
+export { OfferPreviewRdo } from './rdo/offer-preview.rdo.js';
+export { OfferRdo } from './rdo/offer.rdo.js';
 export { OfferEntity, OfferModel } from './offer.entity.js';
 export { OfferService } from './offer-service.interface.js';
 export { DefaultOfferService } from './default-offer.service.js';
+export { OfferController } from './offer.controller.js';
 export { offerContainer } from './offer.container.js';
