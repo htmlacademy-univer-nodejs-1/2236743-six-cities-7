@@ -5,6 +5,7 @@ import { DatabaseClient, MongoDatabaseClient } from '../shared/libs/database-cli
 import { Logger, PinoLogger } from '../shared/libs/logger/index.js';
 import { AppExceptionFilter, ExceptionFilter } from '../shared/libs/rest/index.js';
 import { commentContainer } from '../shared/modules/comment/index.js';
+import { favoriteContainer } from '../shared/modules/favorite/index.js';
 import { offerContainer } from '../shared/modules/offer/index.js';
 import { userContainer } from '../shared/modules/user/index.js';
 import { Component } from '../shared/types/index.js';
@@ -17,7 +18,7 @@ export function createRestApplicationContainer(): Container {
   container.bind<Config<RestSchema>>(Component.Config).to(RestConfig).inSingletonScope();
   container.bind<DatabaseClient>(Component.DatabaseClient).to(MongoDatabaseClient).inSingletonScope();
   container.bind<ExceptionFilter>(Component.ExceptionFilter).to(AppExceptionFilter).inSingletonScope();
-  container.load(userContainer, offerContainer, commentContainer);
+  container.load(userContainer, offerContainer, commentContainer, favoriteContainer);
 
   return container;
 }

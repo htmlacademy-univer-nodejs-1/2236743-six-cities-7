@@ -4,7 +4,7 @@ import { getMongoURI } from '../shared/helpers/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
 import { Logger } from '../shared/libs/logger/index.js';
-import { ExceptionFilter } from '../shared/libs/rest/index.js';
+import { Controller, ExceptionFilter } from '../shared/libs/rest/index.js';
 import { Component } from '../shared/types/index.js';
 
 @injectable()
@@ -16,6 +16,9 @@ export class RestApplication {
     @inject(Component.Config) private readonly config: Config<RestSchema>,
     @inject(Component.DatabaseClient) private readonly databaseClient: DatabaseClient,
     @inject(Component.ExceptionFilter) private readonly exceptionFilter: ExceptionFilter,
+    @inject(Component.OfferController) private readonly offerController: Controller,
+    @inject(Component.UserController) private readonly userController: Controller,
+    @inject(Component.FavoriteController) private readonly favoriteController: Controller,
   ) {}
 
   private async initDb(): Promise<void> {
@@ -32,6 +35,12 @@ export class RestApplication {
 
   private async initMiddleware(): Promise<void> {
     this.server.use(express.json());
+  }
+
+  private async initControllers(): Promise<void> {
+    this.server.use('/offers', this.offerController.router);
+    this.server.use('/users', this.userController.router);
+    this.server.use('/favorites', this.favoriteController.router);
   }
 
   private async initExceptionFilters(): Promise<void> {
@@ -56,6 +65,9 @@ export class RestApplication {
 
     this.logger.info('Init app-level middleware...');
     await this.initMiddleware();
+
+    this.logger.info('Init controllers...');
+    await this.initControllers();
 
     this.logger.info('Init exception filters...');
     await this.initExceptionFilters();
