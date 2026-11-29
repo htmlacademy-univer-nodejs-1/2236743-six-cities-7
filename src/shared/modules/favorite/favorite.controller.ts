@@ -1,13 +1,24 @@
 import { StatusCodes } from 'http-status-codes';
-import { injectable } from 'inversify';
-import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
+import { inject, injectable } from 'inversify';
+import {
+  BaseController,
+  DocumentExistsMiddleware,
+  HttpError,
+  HttpMethod,
+  ValidateObjectIdMiddleware,
+} from '../../libs/rest/index.js';
+import { Component } from '../../types/index.js';
+import { OfferService } from '../offer/index.js';
 
 @injectable()
 export class FavoriteController extends BaseController {
-  constructor() {
+  constructor(
+    @inject(Component.OfferService) private readonly offerService: OfferService,
+  ) {
     super();
 
     const validateOfferId = new ValidateObjectIdMiddleware('offerId');
+    const checkOfferExists = new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId');
 
     this.addRoute({
       path: '/',
@@ -18,13 +29,13 @@ export class FavoriteController extends BaseController {
       path: '/:offerId',
       method: HttpMethod.Post,
       handler: this.create,
-      middlewares: [validateOfferId],
+      middlewares: [validateOfferId, checkOfferExists],
     });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.Delete,
       handler: this.delete,
-      middlewares: [validateOfferId],
+      middlewares: [validateOfferId, checkOfferExists],
     });
   }
 
