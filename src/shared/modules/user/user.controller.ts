@@ -3,14 +3,19 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
+import { UploadAvatarRdo } from './rdo/upload-avatar.rdo.js';
 import { UserRdo } from './rdo/user.rdo.js';
+import { ParamUserId } from './type/param-user-id.type.js';
+import { AVATAR_MIME_TYPES } from './user.constant.js';
 import { UserService } from './user-service.interface.js';
 import { fillDTO } from '../../helpers/index.js';
 import { Config, RestSchema } from '../../libs/config/index.js';
 import {
   BaseController,
+  DocumentExistsMiddleware,
   HttpError,
   HttpMethod,
+  UploadFileMiddleware,
   ValidateDtoMiddleware,
   ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
@@ -45,7 +50,11 @@ export class UserController extends BaseController {
       path: '/:userId/avatar',
       method: HttpMethod.Post,
       handler: this.uploadAvatar,
-      middlewares: [new ValidateObjectIdMiddleware('userId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('userId'),
+        new UploadFileMiddleware(this.config.get('UPLOAD_DIRECTORY'), 'avatar', AVATAR_MIME_TYPES),
+        new DocumentExistsMiddleware(this.userService, 'User', 'userId'),
+      ],
     });
   }
 
@@ -74,7 +83,9 @@ export class UserController extends BaseController {
     throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'UserController');
   }
 
-  public async uploadAvatar(): Promise<void> {
-    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'UserController');
+  public async uploadAvatar({ params, file }: Request<ParamUserId>, res: Response): Promise<void> {
+    const avatarPath = file?.filename;
+    await this.userService.updateById(params.userId, { avatarPath });
+    this.created(res, fillDTO(UploadAvatarRdo, { avatarPath }));
   }
 }
