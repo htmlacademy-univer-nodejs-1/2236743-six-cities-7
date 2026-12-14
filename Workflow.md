@@ -179,6 +179,22 @@ npm run start:dev
 
 Сервер доступен по адресу `http://localhost:4000`, ресурсы описаны в `specification/specification.yml`. Закрытые ресурсы требуют заголовок `Authorization: Bearer <token>`, токен выдаёт `POST /users/login`. Загруженные файлы доступны по адресу `/upload/<имя файла>`, статические файлы сервиса по адресу `/static/<имя файла>`.
 
+## Фронтенд
+
+В директории `frontend` лежит [фронтенд проекта](https://github.com/htmlacademy-nodejs-api/frontend-six-cities), подключённый к нашему API. Запросы к серверу и преобразование данных находятся в `frontend/src/api.ts`, `frontend/src/adapters.ts` и `frontend/src/store/action.ts`.
+
+1. Запустите сервер (смотрите раздел «Запуск проекта»). Фронтенд обращается к нему по адресу `http://localhost:4000`, адрес задан в `frontend/src/api.ts`.
+
+2. Установите зависимости и запустите фронтенд:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Приложение откроется по адресу `http://localhost:3000`. Линтер основного проекта код фронтенда не проверяет.
+
 ## Структура проекта
 
 ### Директория `src`
