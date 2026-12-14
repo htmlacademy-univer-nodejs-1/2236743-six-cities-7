@@ -1,10 +1,11 @@
 import express, { Express } from 'express';
+import asyncHandler from 'express-async-handler';
 import { inject, injectable } from 'inversify';
 import { getMongoURI } from '../shared/helpers/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
 import { Logger } from '../shared/libs/logger/index.js';
-import { Controller, ExceptionFilter } from '../shared/libs/rest/index.js';
+import { Controller, ExceptionFilter, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
 import { Component } from '../shared/types/index.js';
 
 @injectable()
@@ -35,8 +36,11 @@ export class RestApplication {
   }
 
   private async initMiddleware(): Promise<void> {
+    const parseToken = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
+
     this.server.use(express.json());
     this.server.use('/upload', express.static(this.config.get('UPLOAD_DIRECTORY')));
+    this.server.use(asyncHandler(parseToken.execute.bind(parseToken)));
   }
 
   private async initControllers(): Promise<void> {
