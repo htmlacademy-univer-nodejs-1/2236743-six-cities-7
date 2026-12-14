@@ -1,3 +1,5 @@
+import { ClassConstructor, plainToInstance } from 'class-transformer';
+
 export function generateRandomValue(min: number, max: number, numAfterDigit = 0): number {
   return Number((Math.random() * (max - min) + min).toFixed(numAfterDigit));
 }
@@ -18,4 +20,8 @@ export function getRandomBoolean(): boolean {
 
 export function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+export function fillDTO<T, V>(dto: ClassConstructor<T>, plainObject: V): T {
+  return plainToInstance(dto, plainObject, { excludeExtraneousValues: true, exposeDefaultValues: true });
 }

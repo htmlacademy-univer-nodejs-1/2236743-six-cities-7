@@ -4,6 +4,7 @@ export {
   getRandomItems,
   getRandomBoolean,
   getErrorMessage,
+  fillDTO,
 } from './common.js';
 export { createOffer } from './offer.js';
 export { getMongoURI } from './database.js';
