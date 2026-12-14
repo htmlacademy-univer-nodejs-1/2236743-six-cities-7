@@ -14,4 +14,5 @@ export const Component = {
   CommentModel: Symbol.for('CommentModel'),
   CommentController: Symbol.for('CommentController'),
   FavoriteController: Symbol.for('FavoriteController'),
+  AuthService: Symbol.for('AuthService'),
 } as const;

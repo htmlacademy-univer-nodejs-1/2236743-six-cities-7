@@ -3,28 +3,30 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { LoginUserDto } from './dto/login-user.dto.js';
+import { LoggedUserRdo } from './rdo/logged-user.rdo.js';
 import { UploadAvatarRdo } from './rdo/upload-avatar.rdo.js';
 import { UserRdo } from './rdo/user.rdo.js';
-import { ParamUserId } from './type/param-user-id.type.js';
 import { AVATAR_MIME_TYPES } from './user.constant.js';
 import { UserService } from './user-service.interface.js';
 import { fillDTO } from '../../helpers/index.js';
 import { Config, RestSchema } from '../../libs/config/index.js';
 import {
+  AnonymousRouteMiddleware,
   BaseController,
-  DocumentExistsMiddleware,
   HttpError,
   HttpMethod,
+  PrivateRouteMiddleware,
   UploadFileMiddleware,
   ValidateDtoMiddleware,
-  ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
+import { AuthService } from '../auth/index.js';
 
 @injectable()
 export class UserController extends BaseController {
   constructor(
     @inject(Component.UserService) private readonly userService: UserService,
+    @inject(Component.AuthService) private readonly authService: AuthService,
     @inject(Component.Config) private readonly config: Config<RestSchema>,
   ) {
     super();
@@ -33,7 +35,7 @@ export class UserController extends BaseController {
       path: '/register',
       method: HttpMethod.Post,
       handler: this.create,
-      middlewares: [new ValidateDtoMiddleware(CreateUserDto)],
+      middlewares: [new AnonymousRouteMiddleware(), new ValidateDtoMiddleware(CreateUserDto)],
     });
     this.addRoute({
       path: '/login',
@@ -45,15 +47,15 @@ export class UserController extends BaseController {
       path: '/login',
       method: HttpMethod.Get,
       handler: this.checkAuth,
+      middlewares: [new PrivateRouteMiddleware()],
     });
     this.addRoute({
-      path: '/:userId/avatar',
+      path: '/avatar',
       method: HttpMethod.Post,
       handler: this.uploadAvatar,
       middlewares: [
-        new ValidateObjectIdMiddleware('userId'),
+        new PrivateRouteMiddleware(),
         new UploadFileMiddleware(this.config.get('UPLOAD_DIRECTORY'), 'avatar', AVATAR_MIME_TYPES),
-        new DocumentExistsMiddleware(this.userService, 'User', 'userId'),
       ],
     });
   }
@@ -69,23 +71,25 @@ export class UserController extends BaseController {
     this.created(res, fillDTO(UserRdo, user));
   }
 
-  public async login({ body }: Request<unknown, unknown, LoginUserDto>): Promise<void> {
-    const user = await this.userService.findByEmail(body.email);
+  public async login({ body }: Request<unknown, unknown, LoginUserDto>, res: Response): Promise<void> {
+    const user = await this.authService.verify(body);
+    const token = await this.authService.authenticate(user);
+    this.ok(res, fillDTO(LoggedUserRdo, { email: user.email, token }));
+  }
+
+  public async checkAuth({ tokenPayload }: Request, res: Response): Promise<void> {
+    const user = await this.userService.findById(tokenPayload.id);
 
     if (!user) {
-      throw new HttpError(StatusCodes.UNAUTHORIZED, `User with email ${body.email} not found.`, 'UserController');
+      throw new HttpError(StatusCodes.UNAUTHORIZED, `User with id ${tokenPayload.id} not found.`, 'UserController');
     }
 
-    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'UserController');
+    this.ok(res, fillDTO(UserRdo, user));
   }
 
-  public async checkAuth(): Promise<void> {
-    throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'UserController');
-  }
-
-  public async uploadAvatar({ params, file }: Request<ParamUserId>, res: Response): Promise<void> {
+  public async uploadAvatar({ tokenPayload, file }: Request, res: Response): Promise<void> {
     const avatarPath = file?.filename;
-    await this.userService.updateById(params.userId, { avatarPath });
+    await this.userService.updateById(tokenPayload.id, { avatarPath });
     this.created(res, fillDTO(UploadAvatarRdo, { avatarPath }));
   }
 }
