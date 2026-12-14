@@ -132,6 +132,7 @@ cp .env.example .env
 
 ```
 PORT=4000 — порт, на котором приложение ожидает подключений
+HOST=localhost — адрес сервера, из него собираются ссылки на файлы
 DB_HOST=127.0.0.1 — IP-адрес сервера базы данных
 DB_PORT=27017 — порт сервера базы данных
 DB_USER=admin — имя пользователя базы данных
@@ -139,8 +140,44 @@ DB_PASSWORD=test — пароль пользователя базы данных
 DB_NAME=six-cities — имя базы данных
 SALT=secret — соль для хеширования паролей
 UPLOAD_DIRECTORY=upload — директория для файлов, которые загружают пользователи
+STATIC_DIRECTORY=static — директория со статическими файлами сервиса, например аватаром по умолчанию
 JWT_SECRET=jwt-secret — секрет для подписи JWT-токенов
 ```
+
+## Запуск проекта
+
+1. Установите зависимости:
+
+```bash
+npm install
+```
+
+2. Создайте файл `.env` и при необходимости поменяйте значения (смотрите раздел «Переменные окружения»):
+
+```bash
+cp .env.example .env
+```
+
+3. Запустите MongoDB:
+
+```bash
+docker compose up -d
+```
+
+4. Если нужны тестовые данные, в отдельном терминале запустите тестовый сервер (`npm run mock:server`), затем сгенерируйте и импортируйте предложения:
+
+```bash
+npm run cli -- --generate 100 ./mocks/offers.tsv http://localhost:3123/api
+npm run cli -- --import ./mocks/offers.tsv "mongodb://admin:test@127.0.0.1:27017/six-cities?authSource=admin" secret
+```
+
+5. Запустите сервер:
+
+```bash
+npm run start:dev
+```
+
+Сервер доступен по адресу `http://localhost:4000`, ресурсы описаны в `specification/specification.yml`. Закрытые ресурсы требуют заголовок `Authorization: Bearer <token>`, токен выдаёт `POST /users/login`. Загруженные файлы доступны по адресу `/upload/<имя файла>`, статические файлы сервиса по адресу `/static/<имя файла>`.
 
 ## Структура проекта
 

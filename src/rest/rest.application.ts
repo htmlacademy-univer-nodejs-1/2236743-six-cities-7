@@ -1,11 +1,14 @@
-import express, { Express } from 'express';
+import cors from 'cors';
+import express, { Express, Request } from 'express';
 import asyncHandler from 'express-async-handler';
+import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
+import { STATIC_FILES_ROUTE, STATIC_UPLOAD_ROUTE } from '../shared/constants/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
 import { Logger } from '../shared/libs/logger/index.js';
-import { Controller, ExceptionFilter, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
+import { Controller, ExceptionFilter, HttpError, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
 import { Component } from '../shared/types/index.js';
 
 @injectable()
@@ -38,8 +41,10 @@ export class RestApplication {
   private async initMiddleware(): Promise<void> {
     const parseToken = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
 
+    this.server.use(cors());
     this.server.use(express.json());
-    this.server.use('/upload', express.static(this.config.get('UPLOAD_DIRECTORY')));
+    this.server.use(STATIC_UPLOAD_ROUTE, express.static(this.config.get('UPLOAD_DIRECTORY')));
+    this.server.use(STATIC_FILES_ROUTE, express.static(this.config.get('STATIC_DIRECTORY')));
     this.server.use(asyncHandler(parseToken.execute.bind(parseToken)));
   }
 
@@ -48,6 +53,9 @@ export class RestApplication {
     this.server.use('/offers', this.commentController.router);
     this.server.use('/users', this.userController.router);
     this.server.use('/favorites', this.favoriteController.router);
+    this.server.use(({ method, path }: Request) => {
+      throw new HttpError(StatusCodes.NOT_FOUND, `Route ${method} ${path} not found.`, 'RestApplication');
+    });
   }
 
   private async initExceptionFilters(): Promise<void> {

@@ -7,6 +7,11 @@ import { ValidationError } from '../errors/validation-error.js';
 import { Logger } from '../../logger/index.js';
 import { Component } from '../../../types/index.js';
 
+function isClientError(error: Error): error is Error & { status: number } {
+  const { status } = error as { status?: unknown };
+  return typeof status === 'number' && status >= StatusCodes.BAD_REQUEST && status < StatusCodes.INTERNAL_SERVER_ERROR;
+}
+
 @injectable()
 export class AppExceptionFilter implements ExceptionFilter {
   constructor(
@@ -37,6 +42,11 @@ export class AppExceptionFilter implements ExceptionFilter {
 
     if (error instanceof HttpError) {
       this.handleHttpError(error, res);
+      return;
+    }
+
+    if (isClientError(error)) {
+      this.handleHttpError(new HttpError(error.status, error.message, 'Express'), res);
       return;
     }
 
