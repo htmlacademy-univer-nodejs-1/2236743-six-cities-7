@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 
 import type { SiteData } from '../../types/state';
 import { StoreSlice, SubmitStatus } from '../../const';
-import { fetchOffers, fetchOffer, fetchPremiumOffers, fetchComments, postComment, postFavorite, deleteFavorite, fetchFavoriteOffers, postOffer, editOffer } from '../action';
+import { fetchOffers, fetchOffer, fetchPremiumOffers, fetchComments, postComment, postFavorite, deleteFavorite, fetchFavoriteOffers, postOffer, editOffer, logoutUser } from '../action';
 
 const initialState: SiteData = {
   offers: [],
@@ -41,6 +41,9 @@ export const siteData = createSlice({
       })
       .addCase(fetchFavoriteOffers.rejected, (state) => {
         state.isFavoriteOffersLoading = false;
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.favoriteOffers = [];
       })
       .addCase(fetchOffer.pending, (state) => {
         state.isOfferLoading = true;

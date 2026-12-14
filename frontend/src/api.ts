@@ -1,10 +1,14 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 
+import type { ApiError } from './types/api';
 import { Token } from './utils';
 
-const BACKEND_URL = 'http://localhost:5000';
+const BACKEND_URL = 'http://localhost:4000';
 const REQUEST_TIMEOUT = 5000;
+
+const getErrorMessage = ({ error, details }: ApiError) =>
+  details ? details.flatMap(({ messages }) => messages).join('. ') : error;
 
 export const createAPI = (): AxiosInstance => {
   const api = axios.create({
@@ -26,9 +30,9 @@ export const createAPI = (): AxiosInstance => {
 
   api.interceptors.response.use(
     (response) => response,
-    (error: AxiosError) => {
+    (error: AxiosError<ApiError>) => {
       toast.dismiss();
-      toast.warn(error.response ? error.response.data.error : error.message);
+      toast.warn(error.response ? getErrorMessage(error.response.data) : error.message);
 
       return Promise.reject(error);
     }
