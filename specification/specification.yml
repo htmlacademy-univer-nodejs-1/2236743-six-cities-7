@@ -167,6 +167,8 @@ paths:
       responses:
         '204':
           description: Предложение удалено.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -194,6 +196,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -264,6 +268,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OfferPreview'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -279,6 +285,8 @@ paths:
       responses:
         '204':
           description: Предложение удалено из избранного.
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -838,3 +846,18 @@ components:
         error:
           type: string
           example: Offer with id 6512f9a3c1a2b3c4d5e6f7a8 not found.
+        details:
+          type: array
+          description: Ошибки валидации по полям. Есть только в ответе на запрос с некорректными данными.
+          items:
+            type: object
+            properties:
+              property:
+                type: string
+                example: title
+              messages:
+                type: array
+                items:
+                  type: string
+                example:
+                  - title must be longer than or equal to 10 characters

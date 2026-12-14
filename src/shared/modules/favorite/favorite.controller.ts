@@ -1,26 +1,42 @@
 import { StatusCodes } from 'http-status-codes';
 import { injectable } from 'inversify';
-import { BaseController, HttpError, HttpMethod } from '../../libs/rest/index.js';
+import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 
 @injectable()
 export class FavoriteController extends BaseController {
   constructor() {
     super();
 
-    this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Post, handler: this.add });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.remove });
+    const validateOfferId = new ValidateObjectIdMiddleware('offerId');
+
+    this.addRoute({
+      path: '/',
+      method: HttpMethod.Get,
+      handler: this.index,
+    });
+    this.addRoute({
+      path: '/:offerId',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [validateOfferId],
+    });
+    this.addRoute({
+      path: '/:offerId',
+      method: HttpMethod.Delete,
+      handler: this.delete,
+      middlewares: [validateOfferId],
+    });
   }
 
   public async index(): Promise<void> {
     throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'FavoriteController');
   }
 
-  public async add(): Promise<void> {
+  public async create(): Promise<void> {
     throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'FavoriteController');
   }
 
-  public async remove(): Promise<void> {
+  public async delete(): Promise<void> {
     throw new HttpError(StatusCodes.NOT_IMPLEMENTED, 'Not implemented', 'FavoriteController');
   }
 }

@@ -1,6 +1,17 @@
+import { IsInt, IsMongoId, IsString, Length, Max, Min } from 'class-validator';
+
 export class CreateCommentDto {
+  @IsString()
+  @Length(5, 1024)
   public text!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(5)
   public rating!: number;
+
   public offerId!: string;
+
+  @IsMongoId()
   public authorId!: string;
 }
