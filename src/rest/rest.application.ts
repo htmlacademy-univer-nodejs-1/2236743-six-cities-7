@@ -1,3 +1,4 @@
+import cors from 'cors';
 import express, { Express } from 'express';
 import asyncHandler from 'express-async-handler';
 import { inject, injectable } from 'inversify';
@@ -38,6 +39,7 @@ export class RestApplication {
   private async initMiddleware(): Promise<void> {
     const parseToken = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
 
+    this.server.use(cors());
     this.server.use(express.json());
     this.server.use('/upload', express.static(this.config.get('UPLOAD_DIRECTORY')));
     this.server.use(asyncHandler(parseToken.execute.bind(parseToken)));
