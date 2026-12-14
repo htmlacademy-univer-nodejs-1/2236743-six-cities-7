@@ -27,8 +27,10 @@ paths:
         - offers
       summary: Получение списка предложений
       operationId: getOffers
-      security: []
-      description: Возвращает не больше 60 предложений, отсортированных по дате публикации (по убыванию). Количество можно изменить параметром `limit`.
+      security:
+        - {}
+        - bearerAuth: []
+      description: Возвращает не больше 60 предложений, отсортированных по дате публикации (по убыванию). Количество можно изменить параметром `limit`. Для авторизованного пользователя флаг `isFavorite` учитывает его избранное, для анонимного всегда `false`.
       parameters:
         - name: limit
           in: query
@@ -49,6 +51,8 @@ paths:
                   $ref: '#/components/schemas/OfferPreview'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
     post:
       tags:
@@ -82,8 +86,10 @@ paths:
         - offers
       summary: Получение премиальных предложений для города
       operationId: getPremiumOffers
-      security: []
-      description: Возвращает не больше 3 премиальных предложений для города, отсортированных по дате публикации (по убыванию).
+      security:
+        - {}
+        - bearerAuth: []
+      description: Возвращает не больше 3 премиальных предложений для города, отсортированных по дате публикации (по убыванию). Для авторизованного пользователя флаг `isFavorite` учитывает его избранное, для анонимного всегда `false`.
       parameters:
         - name: city
           in: query
@@ -102,6 +108,8 @@ paths:
                   $ref: '#/components/schemas/OfferPreview'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   /offers/{offerId}:
     parameters:
@@ -112,8 +120,10 @@ paths:
         - offers
       summary: Получение детальной информации о предложении
       operationId: getOffer
-      security: []
-      description: Возвращает предложение со всеми полями. Список комментариев не включён.
+      security:
+        - {}
+        - bearerAuth: []
+      description: Возвращает предложение со всеми полями. Список комментариев не включён. Для авторизованного пользователя флаг `isFavorite` учитывает его избранное, для анонимного всегда `false`.
       responses:
         '200':
           description: Предложение.
@@ -123,6 +133,8 @@ paths:
                 $ref: '#/components/schemas/Offer'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -315,6 +327,8 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '409':
           description: Пользователь с таким email уже существует.
           content:
@@ -366,22 +380,13 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
-  /users/{userId}/avatar:
-    parameters:
-      - name: userId
-        in: path
-        required: true
-        description: Идентификатор пользователя.
-        schema:
-          type: string
-          example: 6512f9a3c1a2b3c4d5e6f701
-
+  /users/avatar:
     post:
       tags:
         - users
       summary: Загрузка аватара пользователя
       operationId: uploadAvatar
-      description: Загружает изображение аватара в формате `.jpg` или `.png`.
+      description: Загружает аватар текущего пользователя в формате `.jpg` или `.png`. Пользователь определяется по токену.
       security:
         - bearerAuth: []
       requestBody:
@@ -411,8 +416,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
 
 components:
   securitySchemes:

@@ -7,7 +7,6 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
-  IsMongoId,
   IsString,
   IsUrl,
   Length,
@@ -68,7 +67,6 @@ export class CreateOfferDto {
   @IsEnum(Good, { each: true })
   public goods!: Good[];
 
-  @IsMongoId()
   public authorId!: string;
 
   @ValidateNested()

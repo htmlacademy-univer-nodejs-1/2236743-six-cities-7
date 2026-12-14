@@ -8,6 +8,7 @@ import {
   BaseController,
   DocumentExistsMiddleware,
   HttpMethod,
+  PrivateRouteMiddleware,
   ValidateDtoMiddleware,
   ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
@@ -35,7 +36,12 @@ export class CommentController extends BaseController {
       path: '/:offerId/comments',
       method: HttpMethod.Post,
       handler: this.create,
-      middlewares: [validateOfferId, new ValidateDtoMiddleware(CreateCommentDto), checkOfferExists],
+      middlewares: [
+        new PrivateRouteMiddleware(),
+        validateOfferId,
+        new ValidateDtoMiddleware(CreateCommentDto),
+        checkOfferExists,
+      ],
     });
   }
 
@@ -44,8 +50,8 @@ export class CommentController extends BaseController {
     this.ok(res, fillDTO(CommentRdo, comments));
   }
 
-  public async create({ params, body }: Request<ParamOfferId, unknown, CreateCommentDto>, res: Response): Promise<void> {
-    const comment = await this.commentService.create({ ...body, offerId: params.offerId });
+  public async create({ params, body, tokenPayload }: Request<ParamOfferId, unknown, CreateCommentDto>, res: Response): Promise<void> {
+    const comment = await this.commentService.create({ ...body, offerId: params.offerId, authorId: tokenPayload.id });
     this.created(res, fillDTO(CommentRdo, comment));
   }
 }
