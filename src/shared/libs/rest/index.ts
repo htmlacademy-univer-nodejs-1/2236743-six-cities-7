@@ -16,3 +16,4 @@ export { PrivateRouteMiddleware } from './middleware/private-route.middleware.js
 export { AnonymousRouteMiddleware } from './middleware/anonymous-route.middleware.js';
 export { ExceptionFilter } from './exception-filter/exception-filter.interface.js';
 export { AppExceptionFilter } from './exception-filter/app-exception-filter.js';
+export { PathTransformer } from './transform/path-transformer.js';

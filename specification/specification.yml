@@ -528,7 +528,8 @@ components:
           example: anna@example.com
         avatarPath:
           type: string
-          example: http://localhost:4000/static/default-avatar.png
+          description: Ссылка на аватар. Если пользователь не загрузил аватар, ссылка на аватар по умолчанию.
+          example: http://localhost:4000/static/default-avatar.svg
         type:
           $ref: '#/components/schemas/UserType'
 

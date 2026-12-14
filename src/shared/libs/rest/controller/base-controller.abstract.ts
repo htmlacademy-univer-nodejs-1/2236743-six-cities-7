@@ -1,13 +1,18 @@
 import { Response, Router } from 'express';
 import asyncHandler from 'express-async-handler';
 import { StatusCodes } from 'http-status-codes';
-import { injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
 import { Controller } from './controller.interface.js';
+import { Component } from '../../../types/index.js';
+import { PathTransformer } from '../transform/path-transformer.js';
 import { Route } from '../types/route.interface.js';
 
 @injectable()
 export abstract class BaseController implements Controller {
   public readonly router = Router();
+
+  @inject(Component.PathTransformer)
+  private readonly pathTransformer!: PathTransformer;
 
   protected addRoute(route: Route): void {
     const middlewares = route.middlewares?.map((middleware) => asyncHandler(middleware.execute.bind(middleware))) ?? [];
@@ -15,7 +20,7 @@ export abstract class BaseController implements Controller {
   }
 
   protected send<T>(res: Response, statusCode: number, data: T): void {
-    res.status(statusCode).json(data);
+    res.status(statusCode).json(this.pathTransformer.execute(data));
   }
 
   protected ok<T>(res: Response, data: T): void {

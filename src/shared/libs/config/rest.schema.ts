@@ -13,6 +13,7 @@ convict.addFormat({
 
 export type RestSchema = {
   PORT: number;
+  HOST: string;
   DB_HOST: string;
   DB_PORT: number;
   DB_USER: string;
@@ -20,6 +21,7 @@ export type RestSchema = {
   DB_NAME: string;
   SALT: string;
   UPLOAD_DIRECTORY: string;
+  STATIC_DIRECTORY: string;
   JWT_SECRET: string;
 };
 
@@ -28,6 +30,12 @@ export const configRestSchema = convict<RestSchema>({
     doc: 'Port for incoming connections',
     format: 'port',
     env: 'PORT',
+    default: null,
+  },
+  HOST: {
+    doc: 'Server host used in links to files',
+    format: 'non-empty-string',
+    env: 'HOST',
     default: null,
   },
   DB_HOST: {
@@ -72,6 +80,12 @@ export const configRestSchema = convict<RestSchema>({
     doc: 'Directory for files uploaded by users',
     format: 'non-empty-string',
     env: 'UPLOAD_DIRECTORY',
+    default: null,
+  },
+  STATIC_DIRECTORY: {
+    doc: 'Directory with static files of the service',
+    format: 'non-empty-string',
+    env: 'STATIC_DIRECTORY',
     default: null,
   },
   JWT_SECRET: {

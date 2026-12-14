@@ -4,6 +4,7 @@ export const Component = {
   Config: Symbol.for('Config'),
   DatabaseClient: Symbol.for('DatabaseClient'),
   ExceptionFilter: Symbol.for('ExceptionFilter'),
+  PathTransformer: Symbol.for('PathTransformer'),
   UserService: Symbol.for('UserService'),
   UserModel: Symbol.for('UserModel'),
   UserController: Symbol.for('UserController'),
